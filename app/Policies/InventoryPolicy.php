@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Inventory;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class InventoryPolicy
 {
@@ -45,7 +44,7 @@ class InventoryPolicy
      */
     public function delete(User $user, Inventory $inventory): bool
     {
-         return $user->id === $inventory->user_id;
+        return $user->id === $inventory->user_id;
     }
 
     /**

@@ -1,6 +1,6 @@
 <script setup>
-import InputError from '@/components/InputError.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import InputError from '@/components/InputError.vue';
 
 defineProps({
     products: Array,

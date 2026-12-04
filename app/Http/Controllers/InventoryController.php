@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Inventory;
 use App\Http\Requests\StoreInventoryRequest;
+use App\Models\Inventory;
 use App\Models\Product;
 use App\Repositories\ProductRepositoryInterface;
 use App\Services\InventoryService;
@@ -64,21 +64,24 @@ class InventoryController extends Controller
     public function show(Inventory $inventory)
     {
         Gate::authorize('view', $inventory);
-        return Inertia::render('Inventory/Show', ['inventory' => $inventory->load(['product','user'])]);
+
+        return Inertia::render('Inventory/Show', ['inventory' => $inventory->load(['product', 'user'])]);
     }
 
-    public function edit(Inventory $inventory) 
-    { 
+    public function edit(Inventory $inventory)
+    {
         abort(404);
 
     }
-    public function update() 
-    { 
-        abort(404); 
+
+    public function update()
+    {
+        abort(404);
     }
-    public function destroy() 
-    { 
-        abort(404); 
-    
+
+    public function destroy()
+    {
+        abort(404);
+
     }
 }

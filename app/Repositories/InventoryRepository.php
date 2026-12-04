@@ -6,7 +6,6 @@ use App\Models\Inventory;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-
 class InventoryRepository extends BaseRepository implements InventoryRepositoryInterface
 {
     public function __construct(Inventory $model)
@@ -25,6 +24,7 @@ class InventoryRepository extends BaseRepository implements InventoryRepositoryI
             ->paginate($perPage)
             ->withQueryString();
     }
+
     public function createMovement(array $attributes): Inventory
     {
         return $this->model->create($attributes);

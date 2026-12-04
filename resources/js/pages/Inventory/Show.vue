@@ -1,6 +1,6 @@
 <script setup>
-import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
+import AppLayout from '@/layouts/AppLayout.vue';
 
 defineProps({
     inventory: Object,

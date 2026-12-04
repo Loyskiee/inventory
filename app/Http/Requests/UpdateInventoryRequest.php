@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Validation\Rule;
-use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\MovementType;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateInventoryRequest extends FormRequest
 {
@@ -25,13 +25,13 @@ class UpdateInventoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'product_id'       => ['sometimes', 'required', 'integer', 'exists:products,id'],
-            'user_id'          => ['sometimes','required', 'integer', 'exists:users,id'],
-            'type'             => ['sometimes','required', Rule::enum(MovementType::class)],
-            'quantity'         => ['sometimes','required', 'integer', 'min:1'],
-            'reason'           => ['sometimes','required', 'string', 'max:1000'],
-            'before_quantity'  => ['sometimes','required', 'integer', 'min:0'],
-            'after_quantity'   => ['sometimes','required', 'integer', 'min:0'],
+            'product_id' => ['sometimes', 'required', 'integer', 'exists:products,id'],
+            'user_id' => ['sometimes', 'required', 'integer', 'exists:users,id'],
+            'type' => ['sometimes', 'required', Rule::enum(MovementType::class)],
+            'quantity' => ['sometimes', 'required', 'integer', 'min:1'],
+            'reason' => ['sometimes', 'required', 'string', 'max:1000'],
+            'before_quantity' => ['sometimes', 'required', 'integer', 'min:0'],
+            'after_quantity' => ['sometimes', 'required', 'integer', 'min:0'],
         ];
     }
 }

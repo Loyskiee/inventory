@@ -31,9 +31,9 @@ class UpdateTaskRequest extends FormRequest
                 'integer',
                 Rule::exists('categories', 'id')->where('user_id', $this->user()->id),
             ],
-            'title' => 'required|string|max:255',
+            'title' => 'sometimes|string|max:255',
             'description' => 'nullable|string|max:1000',
-            'status' => ['required', Rule::enum(TaskStatus::class)],
+            'status' => ['sometimes', 'required', Rule::enum(TaskStatus::class)],
             'priority' => ['required', Rule::enum(TaskPriority::class)],
             'due_date' => 'sometimes|nullable|date',
         ];

@@ -1,8 +1,8 @@
 <script setup>
-import AppLayout from '../../layouts/AppLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import CategoryCard from '../../components/CategoryCard.vue';
 import Pagination from '../../components/Pagination.vue';
+import AppLayout from '../../layouts/AppLayout.vue';
 
 defineProps({
     categories: Object,

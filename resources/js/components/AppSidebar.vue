@@ -15,9 +15,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
 import categories from '@/routes/categories';
 import products from '@/routes/products';
+import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {

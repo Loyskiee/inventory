@@ -1,8 +1,8 @@
 <script setup>
-import AppLayout from '../../layouts/AppLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import InputError from '../../components/InputError.vue';
+import AppLayout from '../../layouts/AppLayout.vue';
 
 const statuses = [
     { value: 'todo', label: 'To Do' },

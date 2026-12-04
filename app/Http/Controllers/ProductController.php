@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
+use App\Models\Product;
 use App\Repositories\ProductRepositoryInterface;
 use App\Services\ProductService;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 class ProductController extends Controller
@@ -36,13 +36,13 @@ class ProductController extends Controller
         return Inertia::render('Products/Index', [
             'categories' => $categories,
             'products' => $products,
-            'filters' => $request->only('search', 'stock_status', 'category_id')
+            'filters' => $request->only('search', 'stock_status', 'category_id'),
         ]);
     }
 
     public function create(Request $request)
     {
-        
+
         return Inertia::render('Products/Create', [
             'categories' => $request->user()->categories()->select('id', 'name')->get(),
         ]);
