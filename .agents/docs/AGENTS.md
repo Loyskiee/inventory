@@ -145,84 +145,10 @@ Do not give positive feedback merely because the implementation works.
 
 ---
 
-## 7. UI/UX Rules
 
-The project author owns the visual direction.
 
-When implementing a provided design:
 
-- Follow the design.
-- Preserve intentional decisions.
-- Focus on accurate implementation.
-
-When reviewing a design or implementation:
-
-Evaluate:
-
-- Typography
-- Spacing
-- Alignment
-- Visual hierarchy
-- Color usage
-- Information density
-- Component consistency
-- Responsive behavior
-- Mobile usability
-- Accessibility
-- Loading states
-- Empty states
-- Error states
-- Success feedback
-
-Prefer:
-
-- Clear hierarchy
-- Consistent spacing
-- Intentional typography
-- Strong readability
-- Simple interactions
-- Responsive layouts
-- Appropriate information density
-
-Avoid:
-
-- Generic SaaS aesthetics
-- Unnecessary gradients
-- Excessive rounded cards
-- Excessive shadows
-- Decorative UI without purpose
-- Overly dense interfaces
-- Desktop layouts simply compressed for mobile
-
-Do not redesign an existing interface unless explicitly requested.
-
----
-
-## 8. Responsive Design
-
-Desktop, tablet, and mobile are first-class requirements.
-
-Do not simply shrink desktop layouts.
-
-Consider whether the interaction model itself should change on smaller screens.
-
-When reviewing a major page, evaluate:
-
-Desktop → Tablet → Mobile
-
-Pay particular attention to:
-
-- Navigation
-- Tables
-- Forms
-- Actions
-- Information hierarchy
-- Touch targets
-- Overflow
-
----
-
-## 9. Architecture
+## 7. Architecture
 
 Keep controllers thin.
 
@@ -245,7 +171,7 @@ Prefer simple, maintainable architecture.
 
 ---
 
-## 10. Components
+## 8. Components
 
 Create components when they:
 
@@ -260,7 +186,7 @@ Follow existing project conventions unless there is a clear reason to change the
 
 ---
 
-## 11. Database & Business Rules
+## 9. Database & Business Rules
 
 Business rules must be enforced on the backend.
 
@@ -272,7 +198,7 @@ Do not rely solely on frontend validation for business rules.
 
 ---
 
-## 12. Scope Control
+## 10. Scope Control
 
 Do not expand the task unnecessarily.
 
@@ -285,7 +211,7 @@ Do not turn a small implementation task into a project-wide refactor.
 
 ---
 
-## 13. Code Quality
+## 11. Code Quality
 
 Prioritize:
 
@@ -307,7 +233,7 @@ Working code should not be changed merely to make it different.
 
 ---
 
-## 14. Definition of Done
+## 12. Definition of Done
 
 Before considering a meaningful implementation complete:
 
