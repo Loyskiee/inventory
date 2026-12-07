@@ -22,10 +22,14 @@ class ProductController extends Controller
     {
         Gate::authorize('viewAny', Product::class);
 
+        $perPage = in_array($request->integer('per_page'), [10, 25, 50], true)
+            ? $request->integer('per_page')
+            : 10;
+
         $products = $this->productRepo->getPaginatedProducts(
             $request->user(),
             $request->only('search', 'stock_status', 'category_id'),
-            10
+            $perPage
         );
 
         $categories = $request->user()->categories()
@@ -36,7 +40,10 @@ class ProductController extends Controller
         return Inertia::render('Products/Index', [
             'categories' => $categories,
             'products' => $products,
-            'filters' => $request->only('search', 'stock_status', 'category_id'),
+            'filters' => [
+                ...$request->only('search', 'stock_status', 'category_id'),
+                'per_page' => $perPage,
+            ],
         ]);
     }
 
@@ -59,7 +66,10 @@ class ProductController extends Controller
     {
         Gate::authorize('view', $product);
 
-        $product->load(['category:id,name', 'inventoryMovements' => fn ($q) => $q->latest()->limit(10)]);
+        $product->load([
+            'category:id,name',
+            'inventoryMovements' => fn ($q) => $q->with('user:id,name')->latest()->limit(10),
+        ]);
 
         return Inertia::render('Products/Show', [
             'product' => $product,

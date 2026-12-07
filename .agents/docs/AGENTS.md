@@ -56,14 +56,24 @@ Read the relevant sections before implementing or reviewing product features.
 
 Implementation conventions are defined in:
 
-`.agents/codingstandards.md`
+`.agents/skills/codingstandards.md`
 
 UI-specific review guidance is defined in:
 
-`.kiro/steering/ui-review.md`
+`.agents/docs/design/ui-review.md`
+
+Ux-specific review guidance is defined in:
+
+`.agents/docs/design/ux-design.md`
+
+Overall design decisions is defined in:
+
+`.agents/docs/designs/design-system.md`
 
 When requirements conflict, follow the most specific project instruction unless
 the project author explicitly changes the requirement.
+
+
 
 ---
 

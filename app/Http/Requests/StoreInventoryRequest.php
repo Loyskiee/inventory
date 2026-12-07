@@ -18,7 +18,7 @@ class StoreInventoryRequest extends FormRequest
         return [
             'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('user_id', $this->user()->id)],
             'type' => ['required', Rule::enum(MovementType::class)],
-            'quantity' => ['required', 'integer', 'min:1'],
+            'quantity' => ['required_unless:type,adjustment', 'nullable', 'integer', 'min:1'],
             'reason' => ['required', 'string', 'max:1000'],
             'corrected_quantity' => ['required_if:type,adjustment', 'nullable', 'integer', 'min:0'],
         ];

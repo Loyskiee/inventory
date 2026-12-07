@@ -3,7 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-
+use App\Enums\ProductUnit;
 return new class extends Migration
 {
     /**
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->integer('quantity')->default(0);
             $table->integer('minimum_stock')->default(0);
-            $table->string('unit');
+            $table->string('unit')->default(ProductUnit::default());
             $table->string('image')->nullable();
             $table->timestamps();
 

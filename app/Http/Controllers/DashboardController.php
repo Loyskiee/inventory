@@ -31,10 +31,14 @@ class DashboardController extends Controller
             ->with('category:id,name')
             ->orderBy('quantity')
             ->limit(5)
-            ->get(['id', 'name', 'sku', 'quantity', 'minimum_stock', 'category_id']);
+            ->get(['id', 'name', 'sku', 'quantity', 'minimum_stock', 'unit', 'category_id']);
+
+        $products = (clone $base)
+            ->orderBy('name')
+            ->get(['id', 'name', 'sku', 'quantity', 'unit']);
 
         $recentActivity = $this->inventory->getRecentForUser($user, [], 5);
 
-        return Inertia::render('Dashboard', compact('stats', 'needsAttention', 'recentActivity'));
+        return Inertia::render('Dashboard', compact('stats', 'needsAttention', 'recentActivity', 'products'));
     }
 }

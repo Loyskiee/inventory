@@ -9,7 +9,7 @@
 
 @theme inline {
     --font-sans:
-        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
+        'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -59,114 +59,203 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-surface-tint: var(--surface-tint);
+    --color-surface-tint-border: var(--surface-tint-border);
+    --color-surface-danger: var(--surface-danger);
+    --color-surface-danger-border: var(--surface-danger-border);
+    --color-surface-danger-foreground: var(--surface-danger-foreground);
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
-    }
-}
-
-@layer utilities {
-    body,
-    html {
-        --font-sans:
-            'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-            'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-            'Noto Color Emoji';
+        border-color: var(--border);
     }
 }
 
 :root {
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(0 0% 3.9%);
+    --background: hsl(210 25% 97.5%);
+    --foreground: hsl(216 32% 12%);
     --card: hsl(0 0% 100%);
-    --card-foreground: hsl(0 0% 3.9%);
+    --card-foreground: hsl(216 32% 12%);
     --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(0 0% 3.9%);
-    --primary: hsl(158 47% 20%);
-    --primary-foreground: hsl(0 0% 98%);
-    --secondary: hsl(159 53% 37%);
-    --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 96.1%);
-    --muted-foreground: hsl(0 0% 45.1%);
-    --accent: hsl(0 0% 96.1%);
-    --accent-foreground: hsl(0 0% 9%);
-    --destructive: hsl(0 84.2% 60.2%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 92.8%);
-    --input: hsl(0 0% 89.8%);
-    --ring: hsl(0 0% 3.9%);
-    --chart-1: hsl(12 76% 61%);
+    --popover-foreground: hsl(216 32% 12%);
+    --primary: hsl(158 63% 19%);
+    --primary-foreground: hsl(0 0% 99%);
+    --secondary: hsl(214 38% 94%);
+    --secondary-foreground: hsl(216 32% 16%);
+    --muted: hsl(214 30% 95%);
+    --muted-foreground: hsl(215 16% 42%);
+    --accent: hsl(214 32% 94%);
+    --accent-foreground: hsl(216 32% 14%);
+    --destructive: hsl(0 72% 46%);
+    --destructive-foreground: hsl(0 0% 99%);
+    --border: hsl(214 22% 89%);
+    --input: hsl(214 22% 85%);
+    --ring: hsl(158 56% 24%);
+    --chart-1: hsl(158 63% 24%);
     --chart-2: hsl(173 58% 39%);
-    --chart-3: hsl(197 37% 24%);
-    --chart-4: hsl(43 74% 66%);
-    --chart-5: hsl(27 87% 67%);
-    --radius: 0.5rem;
-    --sidebar-background: hsl(0 0% 98%);
-    --sidebar-foreground: hsl(240 5.3% 26.1%);
-    --sidebar-primary: hsl(0 0% 10%);
-    --sidebar-primary-foreground: hsl(0 0% 98%);
-    --sidebar-accent: hsl(0 0% 94%);
-    --sidebar-accent-foreground: hsl(0 0% 30%);
-    --sidebar-border: hsl(0 0% 91%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(0 0% 98%);
+    --chart-3: hsl(215 40% 35%);
+    --chart-4: hsl(38 82% 52%);
+    --chart-5: hsl(0 72% 51%);
+    --radius: 0.625rem;
+
+    --sidebar-background: hsl(0 0% 100%);
+    --sidebar-foreground: hsl(215 18% 34%);
+    --sidebar-primary: hsl(158 63% 19%);
+    --sidebar-primary-foreground: hsl(0 0% 99%);
+    --sidebar-accent: hsl(152 65% 90%);
+    --sidebar-accent-foreground: hsl(158 68% 17%);
+    --sidebar-border: hsl(214 22% 91%);
+    --sidebar-ring: hsl(158 56% 24%);
+    --sidebar: hsl(0 0% 100%);
+
+    /* Semantic surface & status tokens matching the inventory visual system */
+    --surface-tint: hsl(216 55% 96%);
+    --surface-tint-border: hsl(216 38% 88%);
+    --surface-danger: hsl(0 76% 95%);
+    --surface-danger-border: hsl(0 64% 87%);
+    --surface-danger-foreground: hsl(0 72% 36%);
+
+    --status-in-bg: hsl(149 72% 90%);
+    --status-in-fg: hsl(156 70% 21%);
+    --status-in-dot: hsl(154 68% 36%);
+
+    --status-low-bg: hsl(43 96% 90%);
+    --status-low-fg: hsl(32 82% 28%);
+    --status-low-dot: hsl(36 92% 46%);
+
+    --status-out-bg: hsl(0 82% 93%);
+    --status-out-fg: hsl(0 72% 35%);
+    --status-out-dot: hsl(0 76% 49%);
+
+    --status-adj-bg: hsl(214 88% 93%);
+    --status-adj-fg: hsl(217 70% 34%);
+    --status-adj-dot: hsl(217 78% 50%);
+
+    --status-init-bg: hsl(215 24% 92%);
+    --status-init-fg: hsl(215 24% 34%);
+    --status-init-dot: hsl(215 18% 48%);
 }
 
 .dark {
-    --background: hsl(0 0% 3.9%);
-    --foreground: hsl(0 0% 98%);
-    --card: hsl(0 0% 3.9%);
-    --card-foreground: hsl(0 0% 98%);
-    --popover: hsl(0 0% 3.9%);
-    --popover-foreground: hsl(0 0% 98%);
-    --primary: hsl(158 47% 20%);
-    --primary-foreground: hsl(0 0% 98%);
-    --secondary: hsl(159 53% 37%);
-    --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 16.08%);
-    --muted-foreground: hsl(0 0% 63.9%);
-    --accent: hsl(0 0% 14.9%);
-    --accent-foreground: hsl(0 0% 98%);
-    --destructive: hsl(0 84% 60%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 14.9%);
-    --input: hsl(0 0% 14.9%);
-    --ring: hsl(0 0% 83.1%);
-    --chart-1: hsl(220 70% 50%);
-    --chart-2: hsl(160 60% 45%);
-    --chart-3: hsl(30 80% 55%);
-    --chart-4: hsl(280 65% 60%);
-    --chart-5: hsl(340 75% 55%);
-    --sidebar-background: hsl(0 0% 7%);
-    --sidebar-foreground: hsl(0 0% 95.9%);
-    --sidebar-primary: hsl(360, 100%, 100%);
-    --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(0 0% 15.9%);
-    --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-    --sidebar-border: hsl(0 0% 15.9%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(240 5.9% 10%);
+    --background: hsl(220 18% 7.5%);
+    --foreground: hsl(210 20% 96%);
+    --card: hsl(220 16% 10.5%);
+    --card-foreground: hsl(210 20% 96%);
+    --popover: hsl(220 16% 11%);
+    --popover-foreground: hsl(210 20% 96%);
+    --primary: hsl(157 56% 32%);
+    --primary-foreground: hsl(0 0% 99%);
+    --secondary: hsl(220 14% 17%);
+    --secondary-foreground: hsl(210 20% 94%);
+    --muted: hsl(220 14% 15.5%);
+    --muted-foreground: hsl(215 14% 66%);
+    --accent: hsl(220 14% 17%);
+    --accent-foreground: hsl(210 20% 96%);
+    --destructive: hsl(0 68% 52%);
+    --destructive-foreground: hsl(0 0% 99%);
+    --border: hsl(220 14% 19%);
+    --input: hsl(220 14% 22%);
+    --ring: hsl(157 54% 42%);
+    --chart-1: hsl(157 56% 44%);
+    --chart-2: hsl(173 58% 48%);
+    --chart-3: hsl(215 58% 58%);
+    --chart-4: hsl(38 82% 58%);
+    --chart-5: hsl(0 72% 58%);
+
+    --sidebar-background: hsl(220 17% 9.5%);
+    --sidebar-foreground: hsl(214 16% 78%);
+    --sidebar-primary: hsl(157 56% 36%);
+    --sidebar-primary-foreground: hsl(0 0% 99%);
+    --sidebar-accent: hsl(158 42% 18%);
+    --sidebar-accent-foreground: hsl(152 68% 82%);
+    --sidebar-border: hsl(220 14% 17%);
+    --sidebar-ring: hsl(157 54% 42%);
+    --sidebar: hsl(220 17% 9.5%);
+
+    --surface-tint: hsl(218 22% 14%);
+    --surface-tint-border: hsl(218 18% 22%);
+    --surface-danger: hsl(0 40% 15%);
+    --surface-danger-border: hsl(0 45% 26%);
+    --surface-danger-foreground: hsl(0 84% 76%);
+
+    --status-in-bg: hsl(156 44% 17%);
+    --status-in-fg: hsl(152 70% 76%);
+    --status-in-dot: hsl(152 68% 54%);
+
+    --status-low-bg: hsl(38 50% 17%);
+    --status-low-fg: hsl(43 92% 76%);
+    --status-low-dot: hsl(42 92% 58%);
+
+    --status-out-bg: hsl(0 46% 18%);
+    --status-out-fg: hsl(0 84% 78%);
+    --status-out-dot: hsl(0 78% 62%);
+
+    --status-adj-bg: hsl(217 48% 18%);
+    --status-adj-fg: hsl(213 92% 80%);
+    --status-adj-dot: hsl(214 88% 64%);
+
+    --status-init-bg: hsl(218 18% 19%);
+    --status-init-fg: hsl(215 18% 76%);
+    --status-init-dot: hsl(215 16% 58%);
 }
 
 @layer base {
     * {
         @apply border-border outline-ring/50;
     }
+
+    html {
+        font-family: var(--font-sans);
+        -webkit-tap-highlight-color: transparent;
+    }
+
     body {
         @apply bg-background text-foreground;
+        caret-color: var(--primary);
+    }
+
+    ::selection {
+        background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+        color: var(--foreground);
+    }
+
+    a,
+    button {
+        text-underline-offset: 3px;
+    }
+
+    @media (pointer: fine) {
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: color-mix(in srgb, var(--muted-foreground) 26%, transparent);
+            border-radius: 9999px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: color-mix(in srgb, var(--muted-foreground) 44%, transparent);
+        }
+    }
+}
+
+@layer utilities {
+    .pb-safe {
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
     }
 }

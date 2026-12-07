@@ -12,11 +12,8 @@ Route::inertia('/', 'Welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('categories', CategoryController::class)->except(['edit']);
-    Route::resource('tasks', TaskController::class)->except(['edit']);
     Route::resource('products', ProductController::class)->except(['edit']);
-    Route::get('inventories', [InventoryController::class, 'index'])->name('inventories.index');
-    Route::post('inventories', [InventoryController::class, 'store'])->name('inventories.store');
-    Route::get('inventory-history', fn () => redirect()->route('inventories.index'))->name('inventory-history.index');
+   Route::resource('inventories', InventoryController::class)->except(['edit']);
 });
 
 require __DIR__.'/settings.php';

@@ -54,6 +54,8 @@ class CategoryController extends Controller
     {
         Gate::authorize('view', $category);
 
+        $category->loadCount('products');
+
         return Inertia::render('Categories/Show', [
             'category' => $category,
         ]);
