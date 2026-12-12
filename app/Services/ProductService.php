@@ -2,26 +2,23 @@
 
 namespace App\Services;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
-use App\Models\Category;
 use App\Repositories\CategoryRepositoryInterface;
-use App\Repositories\InventoryRepositoryInterface;
 use App\Repositories\ProductRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Add automatic sku generator based on category
- */
+
 class ProductService
 {
     public function __construct(
         protected CategoryRepositoryInterface $categoryRepo,
         protected ProductRepositoryInterface $productRepo,
-        protected InventoryRepositoryInterface $inventoryRepo
+        protected InventoryService $inventoryService
     ) {}
 
-    // Creates product and initial inventory movement atomically
+    
     public function createWithInitialMovement(array $data, User $user): Product
     {
         return DB::transaction(function () use ($data, $user) {
@@ -35,15 +32,7 @@ class ProductService
 
             // Record traceable movement if initial stock exists
             if ($quantity > 0) {
-                $this->inventoryRepo->createMovement([
-                    'product_id' => $product->id,
-                    'user_id' => $user->id,
-                    'type' => 'initial',
-                    'quantity' => $quantity,
-                    'reason' => 'Initial stock',
-                    'before_quantity' => 0,
-                    'after_quantity' => $quantity,
-                ]);
+                $this->inventoryService->recordInitialStock($product, (int) $quantity, $user);
             }
 
             return $product;
@@ -57,7 +46,7 @@ class ProductService
 
         // Find max sequence for this user + prefix
         $maxSku = Product::where('user_id', $user->id)
-            ->where('sku', 'like', $prefix . '-%')
+            ->where('sku', 'like', $prefix.'-%')
             ->orderByDesc('sku')
             ->value('sku');
 
@@ -66,17 +55,16 @@ class ProductService
             $next = (int) $m[1] + 1;
         }
 
-        // Loop until unique (handles race vs unique constraint)
         do {
             $sku = sprintf('%s-%04d', $prefix, $next);
             $exists = Product::where('user_id', $user->id)->where('sku', $sku)->exists();
-            if (!$exists) {
+            if (! $exists) {
                 return $sku;
             }
             $next++;
         } while (true);
     }
-    
+
     public function createSku(array $data, User $user): Product
     {
         if (empty($data['sku'])) {
@@ -86,5 +74,4 @@ class ProductService
 
         return $this->createWithInitialMovement($data, $user);
     }
-
 }

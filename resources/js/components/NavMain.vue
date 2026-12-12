@@ -6,29 +6,59 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
-defineProps<{
-    items: NavItem[];
-}>();
+const props = withDefaults(
+    defineProps<{
+        items: NavItem[];
+        label?: string;
+    }>(),
+    {
+        label: 'Menu',
+    },
+);
 
-const { isCurrentUrl } = useCurrentUrl();
+const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
+const { isMobile, setOpenMobile } = useSidebar();
+
+function isItemActive(item: NavItem): boolean {
+    const href = toUrl(item.href);
+
+    if (href === '/dashboard' || href === '/') {
+        return isCurrentUrl(item.href);
+    }
+
+    return isCurrentOrParentUrl(item.href);
+}
+
+function handleNavClick(): void {
+    if (isMobile.value) {
+        setOpenMobile(false);
+    }
+}
 </script>
 
 <template>
-    <SidebarGroup class="px-2 py-0">
-        <SidebarGroupLabel>Platform</SidebarGroupLabel>
-        <SidebarMenu>
-            <SidebarMenuItem v-for="item in items" :key="item.title">
+    <SidebarGroup class="px-3 py-1">
+        <SidebarGroupLabel
+            class="mb-1 px-2 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase"
+        >
+            {{ props.label }}
+        </SidebarGroupLabel>
+        <SidebarMenu class="gap-1">
+            <SidebarMenuItem v-for="item in props.items" :key="item.title">
                 <SidebarMenuButton
                     as-child
-                    :is-active="isCurrentUrl(item.href)"
+                    :is-active="isItemActive(item)"
                     :tooltip="item.title"
+                    class="h-10 rounded-lg px-3 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-muted/80 hover:text-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground"
                 >
-                    <Link :href="item.href">
-                        <component :is="item.icon" />
+                    <Link :href="item.href" @click="handleNavClick">
+                        <component :is="item.icon" class="size-[18px]" />
                         <span>{{ item.title }}</span>
                     </Link>
                 </SidebarMenuButton>

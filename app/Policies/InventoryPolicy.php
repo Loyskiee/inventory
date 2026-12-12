@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Inventory;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class InventoryPolicy
 {
@@ -29,7 +28,7 @@ class InventoryPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -37,7 +36,7 @@ class InventoryPolicy
      */
     public function update(User $user, Inventory $inventory): bool
     {
-        return $user->id === $inventory->user_id;
+        return false;
     }
 
     /**
@@ -45,7 +44,7 @@ class InventoryPolicy
      */
     public function delete(User $user, Inventory $inventory): bool
     {
-         return $user->id === $inventory->user_id;
+        return false;
     }
 
     /**

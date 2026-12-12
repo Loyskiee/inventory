@@ -2,25 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\InventoryService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __construct(protected InventoryService $inventory){}
+    public function __construct(protected InventoryService $inventory) {}
 
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $user = $request->user();
 
         $base = Product::where('user_id', $user->id);
 
         $stats = [
-          'total_products' => (clone $base)->count(),
+            'total_products' => (clone $base)->count(),
             'total_quantity' => (clone $base)->sum('quantity'),
             'low_stock' => (clone $base)->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'minimum_stock')->count(),
             'out_of_stock' => (clone $base)->where('quantity', 0)->count(),
@@ -32,10 +32,16 @@ class DashboardController extends Controller
             ->with('category:id,name')
             ->orderBy('quantity')
             ->limit(5)
-            ->get(['id', 'name', 'sku', 'quantity', 'minimum_stock', 'category_id']);
+            ->get(['id', 'name', 'sku', 'quantity', 'minimum_stock', 'unit', 'category_id']);
 
-        $recentActivity = $this->inventory->getRecentForUser($user, [], 5);
-        
-        return Inertia::render('Dashboard', compact('stats', 'needsAttention', 'recentActivity'));
+        $products = (clone $base)
+            ->orderBy('name')
+            ->get(['id', 'name', 'sku', 'quantity', 'unit']);
+
+        $recentActivity = [
+            'data' => $this->inventory->getLatestForUser($user, 5),
+        ];
+
+        return Inertia::render('Dashboard', compact('stats', 'needsAttention', 'recentActivity', 'products'));
     }
 }

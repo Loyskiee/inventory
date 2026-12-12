@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
+use App\Models\Product;
 use App\Repositories\ProductRepositoryInterface;
 use App\Services\ProductService;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 class ProductController extends Controller
@@ -22,10 +22,14 @@ class ProductController extends Controller
     {
         Gate::authorize('viewAny', Product::class);
 
+        $perPage = in_array($request->integer('per_page'), [10, 25, 50], true)
+            ? $request->integer('per_page')
+            : 10;
+
         $products = $this->productRepo->getPaginatedProducts(
             $request->user(),
             $request->only('search', 'stock_status', 'category_id'),
-            10
+            $perPage
         );
 
         $categories = $request->user()->categories()
@@ -36,13 +40,16 @@ class ProductController extends Controller
         return Inertia::render('Products/Index', [
             'categories' => $categories,
             'products' => $products,
-            'filters' => $request->only('search', 'stock_status', 'category_id')
+            'filters' => [
+                ...$request->only('search', 'stock_status', 'category_id'),
+                'per_page' => $perPage,
+            ],
         ]);
     }
 
     public function create(Request $request)
     {
-        
+
         return Inertia::render('Products/Create', [
             'categories' => $request->user()->categories()->select('id', 'name')->get(),
         ]);
@@ -59,7 +66,10 @@ class ProductController extends Controller
     {
         Gate::authorize('view', $product);
 
-        $product->load(['category:id,name', 'inventoryMovements' => fn ($q) => $q->latest()->limit(10)]);
+        $product->load([
+            'category:id,name',
+            'inventoryMovements' => fn ($q) => $q->with('user:id,name')->orderByDesc('created_at')->orderByDesc('id')->limit(10),
+        ]);
 
         return Inertia::render('Products/Show', [
             'product' => $product,

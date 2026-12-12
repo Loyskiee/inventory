@@ -2,83 +2,86 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Inventory;
+use App\Enums\MovementType;
 use App\Http\Requests\StoreInventoryRequest;
+use App\Models\Inventory;
 use App\Models\Product;
-use App\Repositories\ProductRepositoryInterface;
 use App\Services\InventoryService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
+use Inertia\Response;
+use InvalidArgumentException;
 
 class InventoryController extends Controller
 {
     public function __construct(
         protected InventoryService $inventoryService,
-        protected ProductRepositoryInterface $productRepo
     ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Inventory::class);
+
+        $perPage = in_array($request->integer('per_page'), [10, 25, 50], true)
+            ? $request->integer('per_page')
+            : 10;
 
         $movements = $this->inventoryService->getRecentForUser(
             $request->user(),
             $request->only('search', 'type', 'product_id'),
-            10
+            $perPage
         );
+
+        $products = $request->user()->products()
+            ->orderBy('name')
+            ->get(['id', 'name', 'sku', 'quantity', 'unit']);
 
         return Inertia::render('InventoryHistory', [
             'movements' => $movements,
-            'filters' => $request->only('search', 'type', 'product_id'),
+            'products' => $products,
+            'filters' => [
+                ...$request->only('search', 'type', 'product_id'),
+                'per_page' => $perPage,
+            ],
         ]);
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
+        Gate::authorize('create', Inventory::class);
+
         return Inertia::render('Inventory/Create', [
-            'products' => $request->user()->products()->select('id', 'name')->get(),
+            'products' => $request->user()->products()->orderBy('name')->select('id', 'name')->get(),
         ]);
     }
 
-    public function store(StoreInventoryRequest $request)
+    public function store(StoreInventoryRequest $request): RedirectResponse
     {
         Gate::authorize('create', Inventory::class);
 
         $data = $request->validated();
-        $product = $this->productRepo->find($data['product_id']);
+        $product = Product::findOrFail((int) $data['product_id']);
 
-        // Ensure product belongs to user via policy
-        Gate::authorize('view', $product);
+        Gate::authorize('update', $product);
 
-        match ($data['type']) {
-            'in' => $this->inventoryService->stockIn($product, $data['quantity'], $data['reason'], $request->user()),
-            'out' => $this->inventoryService->stockOut($product, $data['quantity'], $data['reason'], $request->user()),
-            'adjustment' => $this->inventoryService->adjust($product, $data['corrected_quantity'], $data['reason'], $request->user()),
-            default => throw new \InvalidArgumentException('Invalid movement type'),
+        match (MovementType::from($data['type'])) {
+            MovementType::In => $this->inventoryService->stockIn($product, (int) $data['quantity'], $data['reason'], $request->user()),
+            MovementType::Out => $this->inventoryService->stockOut($product, (int) $data['quantity'], $data['reason'], $request->user()),
+            MovementType::Adjust => $this->inventoryService->adjust($product, (int) $data['corrected_quantity'], $data['reason'], $request->user()),
+            MovementType::Initial => throw new InvalidArgumentException('Initial stock movements cannot be created manually.'),
         };
 
-        return to_route('inventories.index')->with('success', 'Inventory updated.');
+        return redirect()->back(fallback: route('inventories.index'))->with('success', 'Inventory updated.');
     }
 
-    public function show(Inventory $inventory)
+    public function show(Inventory $inventory): Response
     {
         Gate::authorize('view', $inventory);
-        return Inertia::render('Inventory/Show', ['inventory' => $inventory->load(['product','user'])]);
-    }
 
-    public function edit(Inventory $inventory) 
-    { 
-        abort(404);
-
-    }
-    public function update() 
-    { 
-        abort(404); 
-    }
-    public function destroy() 
-    { 
-        abort(404); 
-    
+        return Inertia::render('Inventory/Show', [
+            'inventory' => $inventory->load(['product:id,name,sku', 'user:id,name']),
+        ]);
     }
 }
