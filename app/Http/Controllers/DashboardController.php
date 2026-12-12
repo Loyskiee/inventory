@@ -7,12 +7,13 @@ use App\Models\Product;
 use App\Services\InventoryService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
     public function __construct(protected InventoryService $inventory) {}
 
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $user = $request->user();
 
@@ -37,7 +38,9 @@ class DashboardController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'sku', 'quantity', 'unit']);
 
-        $recentActivity = $this->inventory->getRecentForUser($user, [], 5);
+        $recentActivity = [
+            'data' => $this->inventory->getLatestForUser($user, 5),
+        ];
 
         return Inertia::render('Dashboard', compact('stats', 'needsAttention', 'recentActivity', 'products'));
     }

@@ -147,7 +147,7 @@ const submit = () => form.post(route('products.store'));
 
                 <div class="space-y-1.5">
                     <Label for="create-product-image">
-                        Image URL or Path
+                        Image
                         <span class="font-normal text-muted-foreground"
                             >(optional)</span
                         >
@@ -162,7 +162,6 @@ const submit = () => form.post(route('products.store'));
                             id="create-product-image"
                             v-model="form.image"
                             type="text"
-                            placeholder="https://example.com/product.jpg"
                             class="h-10"
                         />
                     </div>

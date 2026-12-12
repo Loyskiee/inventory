@@ -6,7 +6,6 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use App\Repositories\CategoryRepositoryInterface;
-use App\Repositories\InventoryRepositoryInterface;
 use App\Repositories\ProductRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +15,7 @@ class ProductService
     public function __construct(
         protected CategoryRepositoryInterface $categoryRepo,
         protected ProductRepositoryInterface $productRepo,
-        protected InventoryRepositoryInterface $inventoryRepo
+        protected InventoryService $inventoryService
     ) {}
 
     
@@ -33,15 +32,7 @@ class ProductService
 
             // Record traceable movement if initial stock exists
             if ($quantity > 0) {
-                $this->inventoryRepo->createMovement([
-                    'product_id' => $product->id,
-                    'user_id' => $user->id,
-                    'type' => 'initial',
-                    'quantity' => $quantity,
-                    'reason' => 'Initial stock',
-                    'before_quantity' => 0,
-                    'after_quantity' => $quantity,
-                ]);
+                $this->inventoryService->recordInitialStock($product, (int) $quantity, $user);
             }
 
             return $product;

@@ -88,6 +88,7 @@ function fetchHistory(): void {
             per_page: perPage.value !== 10 ? perPage.value : undefined,
         },
         {
+            only: ['movements', 'filters'],
             preserveState: true,
             preserveScroll: true,
             replace: true,
@@ -116,6 +117,7 @@ function clearFilters(): void {
             per_page: perPage.value !== 10 ? perPage.value : undefined,
         },
         {
+            only: ['movements', 'filters'],
             preserveState: true,
             replace: true,
         },

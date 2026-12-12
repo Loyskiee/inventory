@@ -68,7 +68,7 @@ class ProductController extends Controller
 
         $product->load([
             'category:id,name',
-            'inventoryMovements' => fn ($q) => $q->with('user:id,name')->latest()->limit(10),
+            'inventoryMovements' => fn ($q) => $q->with('user:id,name')->orderByDesc('created_at')->orderByDesc('id')->limit(10),
         ]);
 
         return Inertia::render('Products/Show', [

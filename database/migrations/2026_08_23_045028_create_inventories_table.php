@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->enum('type', ['in', 'out', 'adjust', 'initial']);
+            $table->enum('type', ['in', 'out', 'adjustment', 'initial']);
             $table->unsignedInteger('quantity');
             $table->text('reason')->nullable();
             $table->integer('before_quantity')->default(0);
