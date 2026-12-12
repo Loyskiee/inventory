@@ -2,51 +2,40 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Faker\Factory as Faker;
+
 
 class ProductSeeder extends Seeder
 {
-    public function run(): void
+   public function run(): void
     {
-        $faker = Faker::create();
-
         $userId = 1;
 
-        $categoryIds = DB::table('categories')->pluck('id')->toArray();
+        $products = Http::get('https://dummyjson.com/products?limit=100')
+            ->json('products', []);
 
-        if (empty($categoryIds)) {
-            $this->command->warn('No categories found. Please run CategorySeeder first.');
-            return;
-        }
-
-        $units = ['pcs', 'kg', 'g', 'L', 'ml', 'box', 'pack'];
-
-        $products = [];
-
-        for ($i = 1; $i <= 100; $i++) {
-            $name = $faker->unique()->words(rand(2, 4), true);
-            $name = ucwords($name);
-
-            $products[] = [
+        foreach ($products as $item) {
+           $category = Category::firstOrCreate([
                 'user_id' => $userId,
-                'category_id'    => $faker->randomElement($categoryIds),
-                'name'           => $name,
-                'sku'            => 'SKU-' . strtoupper(Str::random(8)),
-                'description'    => $faker->sentence(rand(10, 20)),
-                'quantity'       => $faker->numberBetween(0, 500),
-                'minimum_stock'  => $faker->numberBetween(5, 40),
-                'unit'           => $faker->randomElement($units),
-                'image'          => 'products/' . Str::slug($name) . '-' . $i . '.jpg',
-                'created_at'     => now(),
-                'updated_at'     => now(),
-            ];
-        }
+                'name'    => ucfirst(str_replace('-', ' ', $item['category'])),
+            ]);
 
-        foreach (array_chunk($products, 50) as $chunk) {
-            DB::table('products')->insert($chunk);
+            Product::updateOrCreate(
+                ['sku' => $item['sku'] ?? 'SKU-' . $item['id']],
+                [
+                    'user_id'       => $userId,
+                    'category_id'   => $category->id,
+                    'name'          => $item['title'],
+                    'description'   => $item['description'],
+                    'quantity'      => $item['stock'] ?? 0,
+                    'minimum_stock' => $item['minimumOrderQuantity'] ?? 5,
+                    'unit'          => 'pcs',
+                    'image'         => $item['thumbnail'],
+                ]
+            );
         }
     }
 }

@@ -22,6 +22,7 @@ class Product extends Model
         'quantity' => 'integer',
         'minimum_stock' => 'integer',
         'unit' => ProductUnit::class,
+        'images' => 'array'
     ];
 
     public function user(): BelongsTo

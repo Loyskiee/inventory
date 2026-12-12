@@ -4,46 +4,30 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\Http;
 
 class CategorySeeder extends Seeder
 {
     /**
      * Run the database seeds.
      */
-    public function run(): void
+   public function run(): void
     {
-            $userId = 1;
+        $userId = 1;
 
-            $categoryNames = [
-                'Appetizers',
-                'Main Courses',
-                'Pasta & Noodles',
-                'Pizza',
-                'Burgers & Sandwiches',
-                'Seafood',
-                'Salads',
-                'Soups',
-                'Desserts',
-                'Beverages',
-                'Sides',
-                'Breakfast',
-                'Grilled Items',
-                'Vegetarian',
-                'Chef Specials',
+        $categorySlugs = Http::get('https://dummyjson.com/products/category-list')->json() ?? [];
+
+        $categories = [];
+
+        foreach ($categorySlugs as $slug) {
+            $categories[] = [
+                'user_id'    => $userId,
+                'name'       => ucwords(str_replace('-', ' ', $slug)),
+                'created_at' => now(),
+                'updated_at' => now(),
             ];
+        }
 
-            $categories = [];
-
-            foreach ($categoryNames as $name) {
-                $categories[] = [
-                    'user_id'    => $userId,
-                    'name'       => $name,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-            }
-
-            DB::table('categories')->insert($categories);
+        DB::table('categories')->insert($categories);
     }
 }

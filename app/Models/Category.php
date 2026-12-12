@@ -22,11 +22,6 @@ class Category extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function tasks(): HasMany
-    {
-        return $this->hasMany(Task::class);
-    }
-
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
