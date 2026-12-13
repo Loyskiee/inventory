@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft } from '@lucide/vue';
+import { ArrowLeft, ChevronDown } from '@lucide/vue';
 import { route } from 'ziggy-js';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -68,31 +68,41 @@ const submit = () => {
         >
             <div class="space-y-1.5">
                 <Label for="movement-product">Product</Label>
-                <select
-                    id="movement-product"
-                    v-model="form.product_id"
-                    required
-                    class="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
-                >
-                    <option value="" disabled>Select a product</option>
-                    <option v-for="p in products" :key="p.id" :value="p.id">
-                        {{ p.name }}
-                    </option>
-                </select>
+                <div class="relative">
+                    <select
+                        id="movement-product"
+                        v-model="form.product_id"
+                        required
+                        class="h-10 w-full appearance-none rounded-lg border border-input bg-card pr-9 pl-3 text-sm text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+                    >
+                        <option value="" disabled>Select a product</option>
+                        <option v-for="p in products" :key="p.id" :value="p.id">
+                            {{ p.name }}
+                        </option>
+                    </select>
+                    <ChevronDown
+                        class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                </div>
                 <InputError :message="form.errors.product_id" />
             </div>
 
             <div class="space-y-1.5">
                 <Label for="movement-type">Movement Type</Label>
-                <select
-                    id="movement-type"
-                    v-model="form.type"
-                    class="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
-                >
-                    <option value="in">Stock In</option>
-                    <option value="out">Stock Out</option>
-                    <option value="adjustment">Adjustment</option>
-                </select>
+                <div class="relative">
+                    <select
+                        id="movement-type"
+                        v-model="form.type"
+                        class="h-10 w-full appearance-none rounded-lg border border-input bg-card pr-9 pl-3 text-sm text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+                    >
+                        <option value="in">Stock In</option>
+                        <option value="out">Stock Out</option>
+                        <option value="adjustment">Adjustment</option>
+                    </select>
+                    <ChevronDown
+                        class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                </div>
                 <InputError :message="form.errors.type" />
             </div>
 
@@ -139,7 +149,9 @@ const submit = () => {
                 <InputError :message="form.errors.reason" />
             </div>
 
-            <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+            <div
+                class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end"
+            >
                 <Button variant="outline" as-child class="h-10 rounded-xl">
                     <Link :href="route('inventories.index')">Cancel</Link>
                 </Button>

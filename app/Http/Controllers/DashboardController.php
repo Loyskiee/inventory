@@ -42,6 +42,17 @@ class DashboardController extends Controller
             'data' => $this->inventory->getLatestForUser($user, 5),
         ];
 
-        return Inertia::render('Dashboard', compact('stats', 'needsAttention', 'recentActivity', 'products'));
+        $topCategories = Category::where('user_id', $user->id)
+            ->withCount([
+                'products',
+                'products as healthy_products_count' => fn ($q) => $q->whereColumn('quantity', '>', 'minimum_stock'),
+            ])
+            ->withSum('products', 'quantity')
+            ->orderByDesc('products_count')
+            ->orderBy('name')
+            ->limit(4)
+            ->get(['id', 'name']);
+
+        return Inertia::render('Dashboard', compact('stats', 'needsAttention', 'recentActivity', 'products', 'topCategories'));
     }
 }

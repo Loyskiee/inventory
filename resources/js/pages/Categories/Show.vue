@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Package, Trash2 } from '@lucide/vue';
-import { ref } from 'vue';
+import { AlertTriangle, ArrowLeft, Package, Trash2 } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import { route } from 'ziggy-js';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
@@ -34,6 +34,9 @@ const form = useForm({
 });
 
 const deleteDialogOpen = ref(false);
+const categoryError = computed(
+    () => (form.errors as Record<string, string>).category,
+);
 
 const submit = () => {
     form.put(route('categories.update', props.category.id), {
@@ -67,19 +70,44 @@ const confirmDelete = () => {
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-foreground">
                 {{ category.name }}
             </h1>
-            <p
+            <div
                 v-if="category.products_count !== undefined"
-                class="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums"
+                class="mt-1 flex flex-wrap items-center justify-between gap-2"
             >
-                <Package class="size-4" />
-                <span>
-                    {{ formatNumber(category.products_count) }}
-                    {{
-                        category.products_count === 1 ? 'product' : 'products'
-                    }}
-                    in this category
-                </span>
-            </p>
+                <p
+                    class="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums"
+                >
+                    <Package class="size-4" />
+                    <span>
+                        {{ formatNumber(category.products_count) }}
+                        {{
+                            category.products_count === 1
+                                ? 'product'
+                                : 'products'
+                        }}
+                        in this category
+                    </span>
+                </p>
+
+                <Link
+                    v-if="category.products_count > 0"
+                    :href="
+                        route('products.index', { category_id: category.id })
+                    "
+                    class="text-xs font-semibold text-primary-text hover:underline focus-visible:underline focus-visible:outline-none"
+                >
+                    View products →
+                </Link>
+            </div>
+        </div>
+
+        <div
+            v-if="categoryError"
+            role="alert"
+            class="flex items-start gap-3 rounded-xl border border-surface-danger-border bg-surface-danger px-4 py-3 text-sm text-surface-danger-foreground"
+        >
+            <AlertTriangle class="mt-0.5 size-4 shrink-0" />
+            <span>{{ categoryError }}</span>
         </div>
 
         <form

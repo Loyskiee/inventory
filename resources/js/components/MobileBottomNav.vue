@@ -29,13 +29,13 @@ const isMoreActive = computed(
         aria-label="Primary mobile navigation"
         class="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur-sm md:hidden"
     >
-        <div class="grid grid-cols-4 px-1 pt-1.5">
+        <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
             <Link
                 :href="dashboard()"
-                class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 :class="
                     isHomeActive
-                        ? 'font-semibold text-primary'
+                        ? 'bg-sidebar-accent/70 font-semibold text-sidebar-accent-foreground'
                         : 'text-muted-foreground hover:text-foreground'
                 "
                 :aria-current="isHomeActive ? 'page' : undefined"
@@ -46,10 +46,10 @@ const isMoreActive = computed(
 
             <Link
                 :href="products.index()"
-                class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 :class="
                     isProductsActive
-                        ? 'font-semibold text-primary'
+                        ? 'bg-sidebar-accent/70 font-semibold text-sidebar-accent-foreground'
                         : 'text-muted-foreground hover:text-foreground'
                 "
                 :aria-current="isProductsActive ? 'page' : undefined"
@@ -60,10 +60,10 @@ const isMoreActive = computed(
 
             <Link
                 :href="inventories.index()"
-                class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 :class="
                     isHistoryActive
-                        ? 'font-semibold text-primary'
+                        ? 'bg-sidebar-accent/70 font-semibold text-sidebar-accent-foreground'
                         : 'text-muted-foreground hover:text-foreground'
                 "
                 :aria-current="isHistoryActive ? 'page' : undefined"
@@ -74,10 +74,10 @@ const isMoreActive = computed(
 
             <button
                 type="button"
-                class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                class="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 :class="
                     isMoreActive
-                        ? 'font-semibold text-primary'
+                        ? 'bg-sidebar-accent/70 font-semibold text-sidebar-accent-foreground'
                         : 'text-muted-foreground hover:text-foreground'
                 "
                 :aria-expanded="openMobile"

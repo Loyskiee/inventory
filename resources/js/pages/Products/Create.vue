@@ -116,7 +116,7 @@ const submit = () => form.post(route('products.store'));
                             No categories yet.
                             <Link
                                 :href="route('categories.create')"
-                                class="font-semibold text-primary hover:underline"
+                                class="font-semibold text-primary-text hover:underline"
                             >
                                 Create a category first
                             </Link>
@@ -162,6 +162,7 @@ const submit = () => form.post(route('products.store'));
                             id="create-product-image"
                             v-model="form.image"
                             type="text"
+                            placeholder="https://example.com/product.jpg"
                             class="h-10"
                         />
                     </div>

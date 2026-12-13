@@ -18,7 +18,9 @@ withDefaults(
         <AppLogoIcon class="size-7 object-contain" />
     </div>
 
-    <div class="ml-1 grid flex-1 text-left leading-tight">
+    <div
+        class="ml-1 grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden"
+    >
         <span class="truncate text-sm font-bold tracking-tight text-foreground">
             Nexus Analytics
         </span>

@@ -28,6 +28,7 @@
 
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+    --color-primary-text: var(--primary-text);
 
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
@@ -86,6 +87,7 @@
     --popover-foreground: hsl(216 32% 12%);
     --primary: hsl(158 63% 19%);
     --primary-foreground: hsl(0 0% 99%);
+    --primary-text: hsl(158 63% 19%);
     --secondary: hsl(214 38% 94%);
     --secondary-foreground: hsl(216 32% 16%);
     --muted: hsl(214 30% 95%);
@@ -151,6 +153,7 @@
     --popover-foreground: hsl(210 20% 96%);
     --primary: hsl(157 56% 32%);
     --primary-foreground: hsl(0 0% 99%);
+    --primary-text: hsl(152 68% 68%);
     --secondary: hsl(220 14% 17%);
     --secondary-foreground: hsl(210 20% 94%);
     --muted: hsl(220 14% 15.5%);
@@ -239,13 +242,21 @@
             background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background-color: color-mix(in srgb, var(--muted-foreground) 26%, transparent);
+            background-color: color-mix(
+                in srgb,
+                var(--muted-foreground) 26%,
+                transparent
+            );
             border-radius: 9999px;
             border: 2px solid transparent;
             background-clip: content-box;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background-color: color-mix(in srgb, var(--muted-foreground) 44%, transparent);
+            background-color: color-mix(
+                in srgb,
+                var(--muted-foreground) 44%,
+                transparent
+            );
         }
     }
 }

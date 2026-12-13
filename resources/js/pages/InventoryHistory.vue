@@ -7,14 +7,16 @@ import {
     RotateCcw,
     Search,
     SlidersHorizontal,
+    X,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 import MovementBadge from '@/components/MovementBadge.vue';
 import Pagination from '@/components/Pagination.vue';
-import type {PaginationLink} from '@/components/Pagination.vue';
+import type { PaginationLink } from '@/components/Pagination.vue';
 import StockOperationDialog from '@/components/StockOperationDialog.vue';
-import type {StockProductOption} from '@/components/StockOperationDialog.vue';
+import type { StockProductOption } from '@/components/StockOperationDialog.vue';
+import { Spinner } from '@/components/ui/spinner';
 import {
     formatFullDateTime,
     formatShortDate,
@@ -71,6 +73,17 @@ const perPage = ref<number>(
 );
 
 const stockDialogOpen = ref(false);
+const isFiltering = ref(false);
+
+const filteredProduct = computed(() => {
+    const id = Number(props.filters?.product_id);
+
+    if (!id || !props.products) {
+        return null;
+    }
+
+    return props.products.find((p) => p.id === id) ?? null;
+});
 
 const hasActiveFilters = computed(() =>
     Boolean(search.value.trim() || type.value || props.filters?.product_id),
@@ -78,13 +91,18 @@ const hasActiveFilters = computed(() =>
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 
-function fetchHistory(): void {
+function fetchHistory(overrideProductId?: string | number | undefined): void {
+    const targetProductId =
+        overrideProductId === undefined
+            ? props.filters?.product_id || undefined
+            : overrideProductId || undefined;
+
     router.get(
         route('inventories.index'),
         {
             search: search.value.trim() || undefined,
             type: type.value || undefined,
-            product_id: props.filters?.product_id || undefined,
+            product_id: targetProductId,
             per_page: perPage.value !== 10 ? perPage.value : undefined,
         },
         {
@@ -92,19 +110,30 @@ function fetchHistory(): void {
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            onStart: () => {
+                isFiltering.value = true;
+            },
+            onFinish: () => {
+                isFiltering.value = false;
+            },
         },
     );
 }
 
 watch([search, type], () => {
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(fetchHistory, 280);
+    debounceTimer = setTimeout(() => fetchHistory(), 280);
 });
 
 function handlePerPageChange(value: number): void {
     perPage.value = value;
     clearTimeout(debounceTimer);
     fetchHistory();
+}
+
+function clearProductFilter(): void {
+    clearTimeout(debounceTimer);
+    fetchHistory('');
 }
 
 function clearFilters(): void {
@@ -120,6 +149,12 @@ function clearFilters(): void {
             only: ['movements', 'filters'],
             preserveState: true,
             replace: true,
+            onStart: () => {
+                isFiltering.value = true;
+            },
+            onFinish: () => {
+                isFiltering.value = false;
+            },
         },
     );
 }
@@ -146,16 +181,14 @@ function getQuantityToneClass(movement: MovementRow): string {
         class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-7"
     >
         <!-- Page Header -->
-        <div
-            class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
-        >
-            <div>
+        <div class="flex items-center justify-between gap-3 sm:items-end">
+            <div class="min-w-0">
                 <h1
-                    class="text-2xl font-bold tracking-tight text-foreground sm:text-[28px]"
+                    class="hidden text-2xl font-bold tracking-tight text-foreground md:block md:text-[28px]"
                 >
                     Inventory History
                 </h1>
-                <p class="mt-1 text-sm text-muted-foreground">
+                <p class="text-sm text-muted-foreground md:mt-1">
                     View the chronological log of all stock movements.
                 </p>
             </div>
@@ -163,23 +196,24 @@ function getQuantityToneClass(movement: MovementRow): string {
             <button
                 v-if="products && products.length > 0"
                 type="button"
-                class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:self-end"
+                class="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:rounded-full sm:px-5"
                 @click="stockDialogOpen = true"
             >
                 <Plus class="size-4" />
-                <span>Record Movement</span>
+                <span class="sm:hidden">Record</span>
+                <span class="hidden sm:inline">Record Movement</span>
             </button>
         </div>
 
-        <!-- Unified Card Surface on Desktop, Clean Flow on Mobile -->
+        <!-- Unified Card Surface on Desktop, Clean Flow on Mobile & Tablet -->
         <div
-            class="flex flex-col gap-4 md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:border-border md:bg-card md:shadow-2xs"
+            class="flex flex-col gap-4 lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:shadow-2xs"
         >
             <!-- Filter Toolbar -->
             <div
-                class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:border-b md:border-border md:px-5 md:py-4"
+                class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:border-b lg:border-border lg:px-5 lg:py-4"
             >
-                <div class="relative w-full md:max-w-sm">
+                <div class="relative w-full flex-1">
                     <Search
                         class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
                     />
@@ -188,19 +222,23 @@ function getQuantityToneClass(movement: MovementRow): string {
                         type="search"
                         aria-label="Search products or reasons"
                         placeholder="Search products, SKU, or reason..."
-                        class="h-10 w-full rounded-xl border border-input bg-card pr-3 pl-10 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+                        class="h-10 w-full rounded-xl border border-input bg-card pr-9 pl-10 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+                    />
+                    <Spinner
+                        v-if="isFiltering"
+                        class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
                     />
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <div class="relative flex-1 md:flex-initial">
+                <div class="flex shrink-0 items-center gap-2">
+                    <div class="relative flex-1 sm:flex-initial">
                         <SlidersHorizontal
                             class="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
                         />
                         <select
                             v-model="type"
                             aria-label="Filter by movement type"
-                            class="h-10 w-full appearance-none rounded-xl border border-input bg-card pr-9 pl-8 text-sm font-medium text-foreground transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none md:w-44"
+                            class="h-10 w-full appearance-none rounded-xl border border-input bg-card pr-9 pl-8 text-sm font-medium text-foreground transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none sm:w-44"
                         >
                             <option value="">All types</option>
                             <option value="in">Stock In</option>
@@ -225,10 +263,33 @@ function getQuantityToneClass(movement: MovementRow): string {
                 </div>
             </div>
 
+            <!-- Active Product Filter Indicator -->
+            <div
+                v-if="filteredProduct"
+                class="flex items-center gap-2 lg:border-b lg:border-border lg:bg-surface-tint/40 lg:px-5 lg:py-2.5"
+            >
+                <span
+                    class="inline-flex items-center gap-1.5 rounded-full border border-sidebar-accent bg-sidebar-accent/60 py-1 pr-2 pl-3 text-xs font-medium text-sidebar-accent-foreground"
+                >
+                    <span>Product:</span>
+                    <strong class="font-semibold">{{
+                        filteredProduct.name
+                    }}</strong>
+                    <button
+                        type="button"
+                        aria-label="Clear product filter"
+                        class="ml-0.5 inline-flex size-4 items-center justify-center rounded-full transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        @click="clearProductFilter"
+                    >
+                        <X class="size-3" />
+                    </button>
+                </span>
+            </div>
+
             <!-- Empty State -->
             <div
                 v-if="movements.data.length === 0"
-                class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center md:rounded-none md:border-0"
+                class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center lg:rounded-none lg:border-0"
             >
                 <div
                     class="mb-3 flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
@@ -253,7 +314,7 @@ function getQuantityToneClass(movement: MovementRow): string {
                 <button
                     v-if="hasActiveFilters"
                     type="button"
-                    class="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                    class="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     @click="clearFilters"
                 >
                     <RotateCcw class="size-4" />
@@ -262,7 +323,7 @@ function getQuantityToneClass(movement: MovementRow): string {
                 <button
                     v-else-if="products && products.length > 0"
                     type="button"
-                    class="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                    class="mt-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                     @click="stockDialogOpen = true"
                 >
                     <Plus class="size-4" />
@@ -271,10 +332,15 @@ function getQuantityToneClass(movement: MovementRow): string {
             </div>
 
             <!-- Desktop Table -->
-            <div v-else class="hidden overflow-x-auto md:block">
+            <div
+                v-else
+                class="hidden overflow-x-auto transition-opacity lg:block"
+                :class="isFiltering ? 'pointer-events-none opacity-60' : ''"
+                :aria-busy="isFiltering"
+            >
                 <table class="min-w-full border-collapse text-sm">
                     <thead
-                        class="border-b border-border bg-surface-tint/80 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                        class="border-b border-border bg-surface-tint/70 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
                     >
                         <tr>
                             <th class="px-5 py-3.5 text-left">Date</th>
@@ -302,7 +368,7 @@ function getQuantityToneClass(movement: MovementRow): string {
                             <td class="px-5 py-3.5">
                                 <Link
                                     :href="route('products.show', m.product.id)"
-                                    class="font-semibold text-foreground transition-colors hover:text-primary hover:underline"
+                                    class="font-semibold text-foreground transition-colors hover:text-primary-text hover:underline focus-visible:text-primary-text focus-visible:underline focus-visible:outline-none"
                                 >
                                     {{ m.product.name }}
                                 </Link>
@@ -317,7 +383,9 @@ function getQuantityToneClass(movement: MovementRow): string {
                                 <MovementBadge :type="m.type" />
                             </td>
 
-                            <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            <td
+                                class="px-5 py-3.5 text-right whitespace-nowrap"
+                            >
                                 <div
                                     class="font-bold tabular-nums"
                                     :class="getQuantityToneClass(m)"
@@ -346,12 +414,17 @@ function getQuantityToneClass(movement: MovementRow): string {
                 </table>
             </div>
 
-            <!-- Mobile Movement Cards -->
-            <div v-if="movements.data.length > 0" class="space-y-3 md:hidden">
+            <!-- Mobile & Tablet Movement Cards -->
+            <div
+                v-if="movements.data.length > 0"
+                class="flex flex-col gap-3 transition-opacity lg:hidden"
+                :class="isFiltering ? 'pointer-events-none opacity-60' : ''"
+                :aria-busy="isFiltering"
+            >
                 <article
                     v-for="m in movements.data"
                     :key="m.id"
-                    class="rounded-2xl border border-border bg-card p-4 shadow-2xs"
+                    class="flex flex-col justify-between rounded-2xl border border-border bg-card p-4 shadow-2xs"
                 >
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0 flex-1">
@@ -359,15 +432,20 @@ function getQuantityToneClass(movement: MovementRow): string {
                                 class="truncate text-xs font-medium text-muted-foreground"
                                 :title="formatFullDateTime(m.created_at)"
                             >
-                                {{ formatShortDate(m.created_at) }} •
+                                {{ formatShortDate(m.created_at) }} ·
                                 {{ m.reason }}
                             </p>
                             <Link
                                 :href="route('products.show', m.product.id)"
-                                class="mt-1 block truncate text-base font-bold text-foreground hover:text-primary"
+                                class="mt-1 block truncate text-base font-bold text-foreground transition-colors hover:text-primary-text hover:underline focus-visible:text-primary-text focus-visible:underline focus-visible:outline-none"
                             >
                                 {{ m.product.name }}
                             </Link>
+                            <p
+                                class="mt-0.5 truncate font-mono text-[11px] text-muted-foreground"
+                            >
+                                {{ m.product.sku }}
+                            </p>
                         </div>
 
                         <div class="shrink-0 text-right">
@@ -386,9 +464,9 @@ function getQuantityToneClass(movement: MovementRow): string {
                     </div>
 
                     <div
-                        class="mt-3 flex items-center justify-between gap-2 pt-2.5 border-t border-border/60"
+                        class="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-2.5"
                     >
-                        <MovementBadge :type="m.type" uppercase />
+                        <MovementBadge :type="m.type" />
                         <span class="truncate text-xs text-muted-foreground">
                             By {{ m.user.name }}
                         </span>
@@ -399,7 +477,7 @@ function getQuantityToneClass(movement: MovementRow): string {
             <!-- Pagination Footer -->
             <div
                 v-if="movements.data.length > 0"
-                class="pt-1 md:border-t md:border-border md:px-5 md:py-3.5"
+                class="pt-1 lg:border-t lg:border-border lg:px-5 lg:py-3.5"
             >
                 <Pagination
                     :links="movements.links"
@@ -413,8 +491,5 @@ function getQuantityToneClass(movement: MovementRow): string {
         </div>
     </div>
 
-    <StockOperationDialog
-        v-model:open="stockDialogOpen"
-        :products="products"
-    />
+    <StockOperationDialog v-model:open="stockDialogOpen" :products="products" />
 </template>
