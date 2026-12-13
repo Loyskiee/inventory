@@ -75,22 +75,26 @@ function handleLogout(): void {
 <template>
     <Sidebar
         collapsible="icon"
-        variant="inset"
-        class="border-r border-sidebar-border/80 bg-sidebar"
+        variant="sidebar"
+        class="border-r border-sidebar-border bg-sidebar"
     >
-        <SidebarHeader class="px-3 pt-4 pb-2">
+        <SidebarHeader
+            class="px-3 pt-4 pb-2 group-data-[collapsible=icon]:px-2"
+        >
             <div class="flex items-center justify-between gap-2">
                 <SidebarMenu class="flex-1">
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             size="lg"
                             as-child
-                            class="h-12 rounded-lg px-2 hover:bg-muted/70"
+                            class="h-12 rounded-xl px-2 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! hover:bg-muted/70"
                         >
                             <Link :href="dashboard()" @click="handleNavClick">
                                 <AppLogo
                                     :subtitle="
-                                        isMobile ? 'Inventory Portal' : undefined
+                                        isMobile
+                                            ? 'Inventory Portal'
+                                            : undefined
                                     "
                                 />
                             </Link>
@@ -114,7 +118,7 @@ function handleLogout(): void {
             <NavMain :items="mainNavItems" label="Menu" />
         </SidebarContent>
 
-        <SidebarFooter class="px-3 pb-4">
+        <SidebarFooter class="px-3 pb-4 group-data-[collapsible=icon]:px-2">
             <SidebarGroup class="p-0">
                 <SidebarGroupLabel
                     class="mb-1 px-2 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase"
@@ -127,11 +131,14 @@ function handleLogout(): void {
                             as-child
                             :is-active="isCurrentOrParentUrl('/settings')"
                             tooltip="Settings"
-                            class="h-10 rounded-lg px-3 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-muted/80 hover:text-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground"
+                            class="h-10 rounded-xl px-3 text-sm font-medium text-sidebar-foreground transition-colors group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! hover:bg-muted/80 hover:text-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground"
                         >
                             <Link :href="editProfile()" @click="handleNavClick">
                                 <Settings class="size-[18px]" />
-                                <span>Settings</span>
+                                <span
+                                    class="group-data-[collapsible=icon]:hidden"
+                                    >Settings</span
+                                >
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -140,7 +147,7 @@ function handleLogout(): void {
                         <SidebarMenuButton
                             as-child
                             tooltip="Log out"
-                            class="h-10 rounded-lg px-3 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                            class="h-10 rounded-xl px-3 text-sm font-medium text-sidebar-foreground transition-colors group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! hover:bg-destructive/10 hover:text-destructive"
                         >
                             <Link
                                 :href="logout()"
@@ -151,7 +158,10 @@ function handleLogout(): void {
                                 @click="handleLogout"
                             >
                                 <LogOut class="size-[18px]" />
-                                <span>Log out</span>
+                                <span
+                                    class="group-data-[collapsible=icon]:hidden"
+                                    >Log out</span
+                                >
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

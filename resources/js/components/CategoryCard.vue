@@ -17,17 +17,17 @@ defineProps<{
 <template>
     <Link
         :href="route('categories.show', category.id)"
-        class="group flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 transition-all hover:border-primary/40 hover:bg-surface-tint/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        class="group flex items-center gap-3.5 rounded-2xl border border-border bg-card p-3.5 transition-all hover:border-primary/40 hover:bg-surface-tint/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-4"
     >
         <div
-            class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-surface-tint-border bg-surface-tint text-primary transition-colors group-hover:bg-sidebar-accent group-hover:text-sidebar-accent-foreground"
+            class="flex size-10 shrink-0 items-center justify-center rounded-full border border-surface-tint-border/80 bg-surface-tint text-foreground/75 transition-colors group-hover:border-sidebar-accent group-hover:bg-sidebar-accent group-hover:text-sidebar-accent-foreground"
         >
             <Tag class="size-4" />
         </div>
 
         <div class="min-w-0 flex-1">
             <h3
-                class="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary"
+                class="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary-text"
             >
                 {{ category.name }}
             </h3>
@@ -41,7 +41,7 @@ defineProps<{
         </div>
 
         <ChevronRight
-            class="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+            class="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-text"
         />
     </Link>
 </template>

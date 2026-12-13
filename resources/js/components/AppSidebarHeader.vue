@@ -31,8 +31,8 @@ const user = computed(() => page.props.auth.user);
 const { toggleSidebar } = useSidebar();
 const { getInitials } = useInitials();
 
-const showAvatar = computed(
-    () => Boolean(user.value?.avatar && user.value.avatar !== ''),
+const showAvatar = computed(() =>
+    Boolean(user.value?.avatar && user.value.avatar !== ''),
 );
 
 const mobileTitle = computed(() => {
@@ -43,20 +43,20 @@ const mobileTitle = computed(() => {
     const url = page.url.split('?')[0];
 
     if (url.startsWith('/products')) {
-return 'Products';
-}
+        return 'Products';
+    }
 
     if (url.startsWith('/categories')) {
-return 'Categories';
-}
+        return 'Categories';
+    }
 
     if (url.startsWith('/inventories')) {
-return 'Inventory History';
-}
+        return 'Inventory History';
+    }
 
     if (url.startsWith('/settings')) {
-return 'Settings';
-}
+        return 'Settings';
+    }
 
     return 'Inventory';
 });
@@ -77,7 +77,7 @@ return 'Settings';
         </button>
 
         <span
-            class="truncate px-2 text-base font-bold tracking-tight text-primary dark:text-foreground"
+            class="truncate px-2 text-base font-bold tracking-tight text-primary-text"
         >
             {{ mobileTitle }}
         </span>
@@ -93,14 +93,16 @@ return 'Settings';
 
     <!-- Desktop header -->
     <header
-        class="hidden h-16 shrink-0 items-center justify-between gap-4 border-b border-border/80 bg-card px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-14 md:flex"
+        class="hidden h-15 shrink-0 items-center justify-between gap-4 border-b border-border/80 bg-card px-5 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-14 md:flex lg:px-6"
     >
-        <div class="flex min-w-0 items-center gap-2.5">
-            <SidebarTrigger class="-ml-1 text-muted-foreground hover:text-foreground" />
+        <div class="flex min-w-0 items-center gap-3">
+            <SidebarTrigger
+                class="-ml-1 text-muted-foreground hover:text-foreground"
+            />
             <Separator
                 v-if="breadcrumbs && breadcrumbs.length > 0"
                 orientation="vertical"
-                class="h-4"
+                class="h-4 bg-border"
             />
             <template v-if="breadcrumbs && breadcrumbs.length > 0">
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />

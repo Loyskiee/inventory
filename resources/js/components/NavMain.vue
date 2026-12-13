@@ -43,7 +43,7 @@ function handleNavClick(): void {
 </script>
 
 <template>
-    <SidebarGroup class="px-3 py-1">
+    <SidebarGroup class="px-3 py-1 group-data-[collapsible=icon]:px-2">
         <SidebarGroupLabel
             class="mb-1 px-2 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase"
         >
@@ -55,11 +55,13 @@ function handleNavClick(): void {
                     as-child
                     :is-active="isItemActive(item)"
                     :tooltip="item.title"
-                    class="h-10 rounded-lg px-3 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-muted/80 hover:text-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground"
+                    class="h-10 rounded-xl px-3 text-sm font-medium text-sidebar-foreground transition-colors group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! hover:bg-muted/80 hover:text-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground"
                 >
                     <Link :href="item.href" @click="handleNavClick">
                         <component :is="item.icon" class="size-[18px]" />
-                        <span>{{ item.title }}</span>
+                        <span class="group-data-[collapsible=icon]:hidden">{{
+                            item.title
+                        }}</span>
                     </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>

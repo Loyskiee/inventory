@@ -21,7 +21,7 @@ import type { PaginationLink } from '@/components/Pagination.vue';
 import ProductThumbnail from '@/components/ProductThumbnail.vue';
 import StockBadge from '@/components/StockBadge.vue';
 import StockOperationDialog from '@/components/StockOperationDialog.vue';
-import type {StockProductOption} from '@/components/StockOperationDialog.vue';
+import type { StockProductOption } from '@/components/StockOperationDialog.vue';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -29,6 +29,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Spinner } from '@/components/ui/spinner';
 import { formatNumber } from '@/lib/formatters';
 import productsRoute from '@/routes/products';
 
@@ -88,6 +89,7 @@ const activeStockProduct = ref<StockProductOption | null>(null);
 const deleteDialogOpen = ref(false);
 const productToDelete = ref<ProductRow | null>(null);
 const deleting = ref(false);
+const isFiltering = ref(false);
 
 const hasActiveFilters = computed(() =>
     Boolean(search.value.trim() || categoryId.value || stockStatus.value),
@@ -108,6 +110,12 @@ function fetchProducts(): void {
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            onStart: () => {
+                isFiltering.value = true;
+            },
+            onFinish: () => {
+                isFiltering.value = false;
+            },
         },
     );
 }
@@ -136,6 +144,12 @@ function clearFilters(): void {
         {
             preserveState: true,
             replace: true,
+            onStart: () => {
+                isFiltering.value = true;
+            },
+            onFinish: () => {
+                isFiltering.value = false;
+            },
         },
     );
 }
@@ -177,7 +191,7 @@ onMounted(() => {
 
     if (params.get('focus') === 'search') {
         nextTick(() => {
-            if (window.innerWidth < 768) {
+            if (window.innerWidth < 1024) {
                 mobileSearchInput.value?.focus();
             } else {
                 searchInput.value?.focus();
@@ -194,9 +208,7 @@ onMounted(() => {
         class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-7"
     >
         <!-- Page Header (Desktop / Tablet context) -->
-        <div
-            class="hidden items-end justify-between gap-4 md:flex"
-        >
+        <div class="hidden items-end justify-between gap-4 md:flex">
             <div>
                 <h1
                     class="text-[28px] font-bold tracking-tight text-foreground"
@@ -209,12 +221,12 @@ onMounted(() => {
             </div>
         </div>
 
-        <!-- Unified Card Surface on Desktop, Clean Flow on Mobile -->
+        <!-- Unified Card Surface on Desktop, Clean Flow on Mobile & Tablet -->
         <div
-            class="flex flex-col gap-4 md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:border-border md:bg-card md:shadow-2xs"
+            class="flex flex-col gap-4 lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:shadow-2xs"
         >
-            <!-- Mobile Toolbar (Matches mobile-product-list reference) -->
-            <div class="flex flex-col gap-2.5 md:hidden">
+            <!-- Mobile & Tablet Toolbar -->
+            <div class="flex flex-col gap-2.5 lg:hidden">
                 <div class="flex items-center gap-2">
                     <div class="relative flex-1">
                         <Search
@@ -225,17 +237,22 @@ onMounted(() => {
                             v-model="search"
                             type="search"
                             aria-label="Search products by name or SKU"
-                            placeholder="Search products..."
-                            class="h-11 w-full rounded-xl border border-input bg-card pr-3 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+                            placeholder="Search products or SKU..."
+                            class="h-11 w-full rounded-xl border border-input bg-card pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+                        />
+                        <Spinner
+                            v-if="isFiltering"
+                            class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
                         />
                     </div>
 
                     <Link
                         :href="route('products.create')"
-                        class="inline-flex h-11 shrink-0 items-center justify-center gap-1 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        class="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:rounded-full sm:px-5"
                     >
                         <Plus class="size-4" />
-                        <span>Add</span>
+                        <span class="sm:hidden">Add</span>
+                        <span class="hidden sm:inline">Add Product</span>
                     </Link>
                 </div>
 
@@ -280,7 +297,7 @@ onMounted(() => {
                 <button
                     v-if="hasActiveFilters"
                     type="button"
-                    class="inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-lg px-2 text-xs font-semibold text-primary hover:underline"
+                    class="inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-lg px-2 text-xs font-semibold text-primary-text hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     @click="clearFilters"
                 >
                     <RotateCcw class="size-3.5" />
@@ -288,11 +305,11 @@ onMounted(() => {
                 </button>
             </div>
 
-            <!-- Desktop / Tablet Toolbar -->
+            <!-- Desktop Toolbar -->
             <div
-                class="hidden flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 md:flex"
+                class="hidden items-center gap-3 border-b border-border px-5 py-4 lg:flex"
             >
-                <div class="relative min-w-[220px] flex-1 lg:max-w-xs">
+                <div class="relative min-w-[220px] flex-1">
                     <Search
                         class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
                     />
@@ -302,11 +319,15 @@ onMounted(() => {
                         type="search"
                         aria-label="Search products by name or SKU"
                         placeholder="Search products or SKU..."
-                        class="h-10 w-full rounded-xl border border-input bg-card pr-3 pl-10 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+                        class="h-10 w-full rounded-xl border border-input bg-card pr-9 pl-10 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+                    />
+                    <Spinner
+                        v-if="isFiltering"
+                        class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
                     />
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex shrink-0 items-center gap-2.5">
                     <div class="relative">
                         <select
                             v-model="categoryId"
@@ -356,7 +377,7 @@ onMounted(() => {
 
                     <Link
                         :href="route('products.create')"
-                        class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                        class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                     >
                         <Plus class="size-4" />
                         <span>Add Product</span>
@@ -367,7 +388,7 @@ onMounted(() => {
             <!-- Empty State -->
             <div
                 v-if="products.data.length === 0"
-                class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center md:rounded-none md:border-0"
+                class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center lg:rounded-none lg:border-0"
             >
                 <div
                     class="mb-3 flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
@@ -392,7 +413,7 @@ onMounted(() => {
                 <button
                     v-if="hasActiveFilters"
                     type="button"
-                    class="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                    class="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     @click="clearFilters"
                 >
                     <RotateCcw class="size-4" />
@@ -401,7 +422,7 @@ onMounted(() => {
                 <Link
                     v-else
                     :href="route('products.create')"
-                    class="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                    class="mt-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                     <Plus class="size-4" />
                     <span>Add First Product</span>
@@ -409,16 +430,22 @@ onMounted(() => {
             </div>
 
             <!-- Desktop Table -->
-            <div v-else class="hidden overflow-x-auto md:block">
+            <div
+                v-else
+                class="hidden overflow-x-auto transition-opacity lg:block"
+                :class="isFiltering ? 'pointer-events-none opacity-60' : ''"
+                :aria-busy="isFiltering"
+            >
                 <table class="min-w-full border-collapse text-sm">
                     <thead
-                        class="border-b border-border bg-surface-tint/80 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                        class="border-b border-border bg-surface-tint/70 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
                     >
                         <tr>
-                            <th class="px-5 py-3.5 text-left">Product</th>
+                            <th class="px-5 py-3.5 text-left">Product Name</th>
                             <th class="px-5 py-3.5 text-left">SKU</th>
                             <th class="px-5 py-3.5 text-left">Category</th>
                             <th class="px-5 py-3.5 text-left">Stock</th>
+                            <th class="px-5 py-3.5 text-left">Status</th>
                             <th class="px-5 py-3.5 text-right">Action</th>
                         </tr>
                     </thead>
@@ -432,7 +459,7 @@ onMounted(() => {
                             <td class="px-5 py-3.5">
                                 <Link
                                     :href="route('products.show', p.id)"
-                                    class="group flex items-center gap-3.5 focus-visible:outline-none"
+                                    class="group flex items-center gap-3.5 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 >
                                     <ProductThumbnail
                                         :src="p.image"
@@ -440,7 +467,7 @@ onMounted(() => {
                                         size="sm"
                                     />
                                     <span
-                                        class="font-semibold text-foreground transition-colors group-hover:text-primary group-hover:underline"
+                                        class="font-semibold text-foreground transition-colors group-hover:text-primary-text group-hover:underline"
                                     >
                                         {{ p.name }}
                                     </span>
@@ -448,7 +475,7 @@ onMounted(() => {
                             </td>
 
                             <td
-                                class="px-5 py-3.5 font-mono text-xs text-muted-foreground whitespace-nowrap"
+                                class="px-5 py-3.5 font-mono text-xs whitespace-nowrap text-muted-foreground"
                             >
                                 {{ p.sku }}
                             </td>
@@ -460,20 +487,28 @@ onMounted(() => {
                             </td>
 
                             <td class="px-5 py-3.5 whitespace-nowrap">
-                                <div class="flex items-center gap-2.5">
-                                    <span
-                                        class="min-w-[3ch] font-bold tabular-nums text-foreground"
-                                    >
-                                        {{ formatNumber(p.quantity) }}
-                                    </span>
-                                    <StockBadge
-                                        :quantity="p.quantity"
-                                        :minimum_stock="p.minimum_stock"
-                                    />
-                                </div>
+                                <span
+                                    class="font-semibold text-foreground tabular-nums"
+                                >
+                                    {{ formatNumber(p.quantity) }}
+                                </span>
+                                <span
+                                    class="ml-1 text-xs text-muted-foreground"
+                                >
+                                    {{ p.unit || 'units' }}
+                                </span>
                             </td>
 
-                            <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            <td class="px-5 py-3.5 whitespace-nowrap">
+                                <StockBadge
+                                    :quantity="p.quantity"
+                                    :minimum_stock="p.minimum_stock"
+                                />
+                            </td>
+
+                            <td
+                                class="px-5 py-3.5 text-right whitespace-nowrap"
+                            >
                                 <DropdownMenu>
                                     <DropdownMenuTrigger as-child>
                                         <button
@@ -535,16 +570,21 @@ onMounted(() => {
                 </table>
             </div>
 
-            <!-- Mobile Product Cards (Matches mobile-product-list reference) -->
-            <div v-if="products.data.length > 0" class="space-y-3 md:hidden">
+            <!-- Mobile & Tablet Product Cards -->
+            <div
+                v-if="products.data.length > 0"
+                class="flex flex-col gap-3 transition-opacity lg:hidden"
+                :class="isFiltering ? 'pointer-events-none opacity-60' : ''"
+                :aria-busy="isFiltering"
+            >
                 <article
                     v-for="p in products.data"
                     :key="p.id"
-                    class="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-3.5 shadow-2xs"
+                    class="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-3.5 shadow-2xs transition-colors hover:border-primary/30"
                 >
                     <Link
                         :href="route('products.show', p.id)"
-                        class="shrink-0"
+                        class="shrink-0 rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         <ProductThumbnail
                             :src="p.image"
@@ -558,14 +598,14 @@ onMounted(() => {
                             <div class="min-w-0">
                                 <Link
                                     :href="route('products.show', p.id)"
-                                    class="block truncate text-sm font-bold text-foreground hover:text-primary"
+                                    class="block truncate text-sm font-bold text-foreground transition-colors hover:text-primary-text hover:underline focus-visible:text-primary-text focus-visible:underline focus-visible:outline-none"
                                 >
                                     {{ p.name }}
                                 </Link>
                                 <p
                                     class="mt-0.5 truncate text-xs text-muted-foreground"
                                 >
-                                    <span class="font-mono">{{ p.sku }}</span> •
+                                    <span class="font-mono">{{ p.sku }}</span> ·
                                     {{ p.category?.name ?? 'Uncategorized' }}
                                 </p>
                             </div>
@@ -575,7 +615,7 @@ onMounted(() => {
                                     <button
                                         type="button"
                                         :aria-label="`Actions for ${p.name}`"
-                                        class="-mt-1 -mr-1.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                        class="-mt-1.5 -mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                     >
                                         <MoreVertical class="size-4" />
                                     </button>
@@ -633,12 +673,12 @@ onMounted(() => {
                                 :minimum_stock="p.minimum_stock"
                             />
                             <span
-                                class="text-sm font-semibold tabular-nums text-foreground"
+                                class="text-sm font-semibold text-foreground tabular-nums"
                             >
                                 {{ formatNumber(p.quantity) }}
                                 <span
                                     class="text-xs font-normal text-muted-foreground"
-                                    >{{ p.unit || 'qty' }}</span
+                                    >{{ p.unit || 'units' }}</span
                                 >
                             </span>
                         </div>
@@ -649,7 +689,7 @@ onMounted(() => {
             <!-- Pagination Footer -->
             <div
                 v-if="products.data.length > 0"
-                class="pt-1 md:border-t md:border-border md:px-5 md:py-3.5"
+                class="pt-1 lg:border-t lg:border-border lg:px-5 lg:py-3.5"
             >
                 <Pagination
                     :links="products.links"

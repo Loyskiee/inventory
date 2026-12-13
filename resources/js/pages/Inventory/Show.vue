@@ -3,7 +3,11 @@ import { Head, Link } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
 import { route } from 'ziggy-js';
 import MovementBadge from '@/components/MovementBadge.vue';
-import { formatFullDateTime, formatSignedDelta } from '@/lib/formatters';
+import {
+    formatFullDateTime,
+    formatSignedDelta,
+    getDeltaTone,
+} from '@/lib/formatters';
 import inventories from '@/routes/inventories';
 
 defineOptions({
@@ -65,11 +69,13 @@ defineProps<{
                 <dd class="text-sm font-semibold text-foreground">
                     <Link
                         :href="route('products.show', inventory.product.id)"
-                        class="text-primary hover:underline"
+                        class="text-primary-text hover:underline"
                     >
                         {{ inventory.product.name }}
                     </Link>
-                    <span class="ml-1.5 font-mono text-xs text-muted-foreground">
+                    <span
+                        class="ml-1.5 font-mono text-xs text-muted-foreground"
+                    >
                         {{ inventory.product.sku }}
                     </span>
                 </dd>
@@ -81,8 +87,18 @@ defineProps<{
                 <dt class="text-sm font-medium text-muted-foreground">
                     Quantity Change
                 </dt>
-                <dd class="text-sm font-semibold tabular-nums text-foreground">
-                    {{ formatSignedDelta(inventory) }}
+                <dd class="text-sm font-semibold text-foreground tabular-nums">
+                    <span
+                        :class="
+                            getDeltaTone(inventory) === 'positive'
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : getDeltaTone(inventory) === 'negative'
+                                  ? 'text-destructive'
+                                  : 'text-foreground'
+                        "
+                    >
+                        {{ formatSignedDelta(inventory) }}
+                    </span>
                     <span class="ml-1.5 font-normal text-muted-foreground">
                         ({{ inventory.before_quantity }} →
                         {{ inventory.after_quantity }})
@@ -93,7 +109,9 @@ defineProps<{
             <div
                 class="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
             >
-                <dt class="text-sm font-medium text-muted-foreground">Reason</dt>
+                <dt class="text-sm font-medium text-muted-foreground">
+                    Reason
+                </dt>
                 <dd class="text-sm text-foreground sm:text-right">
                     {{ inventory.reason }}
                 </dd>
@@ -114,7 +132,7 @@ defineProps<{
                 class="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
             >
                 <dt class="text-sm font-medium text-muted-foreground">Date</dt>
-                <dd class="text-sm tabular-nums text-foreground">
+                <dd class="text-sm text-foreground tabular-nums">
                     {{ formatFullDateTime(inventory.created_at) }}
                 </dd>
             </div>

@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from '@lucide/vue';
+import {
+    ArrowLeft,
+    ArrowRight,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import { formatNumber } from '@/lib/formatters';
 
@@ -136,11 +142,11 @@ function handlePerPageChange(event: Event): void {
     <nav
         v-if="showPagination"
         aria-label="Pagination"
-        class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
     >
         <!-- Summary & optional per-page selector -->
         <div
-            class="flex shrink-0 items-center justify-center gap-3 text-sm text-muted-foreground sm:justify-start"
+            class="flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground lg:justify-start"
         >
             <span v-if="hasSummary" class="whitespace-nowrap tabular-nums">
                 Showing
@@ -157,27 +163,31 @@ function handlePerPageChange(event: Event): void {
                 }}</span>
             </span>
 
-            <select
-                v-if="perPage !== null"
-                :value="perPage"
-                aria-label="Results per page"
-                class="hidden h-8 shrink-0 rounded-lg border border-input bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none sm:inline-flex"
-                @change="handlePerPageChange"
-            >
-                <option
-                    v-for="option in perPageOptions"
-                    :key="option"
-                    :value="option"
+            <div v-if="perPage !== null" class="relative hidden sm:inline-flex">
+                <select
+                    :value="perPage"
+                    aria-label="Results per page"
+                    class="h-8 appearance-none rounded-lg border border-input bg-card pr-7 pl-2.5 text-xs font-medium text-foreground transition-colors hover:border-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
+                    @change="handlePerPageChange"
                 >
-                    {{ option }} / page
-                </option>
-            </select>
+                    <option
+                        v-for="option in perPageOptions"
+                        :key="option"
+                        :value="option"
+                    >
+                        {{ option }} / page
+                    </option>
+                </select>
+                <ChevronDown
+                    class="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+                />
+            </div>
         </div>
 
         <!-- Desktop / Tablet page controls -->
         <div
             v-if="links.length > 3"
-            class="hidden shrink-0 items-center gap-1 sm:flex"
+            class="hidden shrink-0 items-center justify-center gap-1 sm:flex lg:justify-end"
         >
             <Link
                 v-if="prevLink?.url"
@@ -250,7 +260,7 @@ function handlePerPageChange(event: Event): void {
                 v-if="prevLink?.url"
                 :href="prevLink.url"
                 preserve-scroll
-                class="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors active:bg-muted"
+                class="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:bg-muted"
             >
                 <ArrowLeft class="size-4" />
                 <span>Prev</span>
@@ -277,7 +287,7 @@ function handlePerPageChange(event: Event): void {
                         :href="link.url"
                         preserve-scroll
                         :aria-current="link.active ? 'page' : undefined"
-                        class="inline-flex size-10 items-center justify-center rounded-xl text-sm font-medium tabular-nums transition-colors"
+                        class="inline-flex size-10 items-center justify-center rounded-xl text-sm font-medium tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         :class="
                             link.active
                                 ? 'bg-primary font-semibold text-primary-foreground'
@@ -293,7 +303,7 @@ function handlePerPageChange(event: Event): void {
                 v-if="nextLink?.url"
                 :href="nextLink.url"
                 preserve-scroll
-                class="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors active:bg-muted"
+                class="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:bg-muted"
             >
                 <span>Next</span>
                 <ArrowRight class="size-4" />

@@ -44,10 +44,10 @@ withDefaults(defineProps<Props>(), {
         <AppSidebar />
         <AppContent
             variant="sidebar"
-            class="min-h-svh overflow-x-hidden bg-background md:border md:border-border/70 md:shadow-xs"
+            class="min-h-svh overflow-x-hidden bg-background"
         >
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
-            <div class="flex flex-1 flex-col pb-20 md:pb-0">
+            <div class="flex flex-1 flex-col pb-24 md:pb-0">
                 <slot />
             </div>
         </AppContent>

@@ -10,7 +10,7 @@ import {
     SlidersHorizontal,
     Trash2,
 } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { route } from 'ziggy-js';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
@@ -18,7 +18,7 @@ import MovementBadge from '@/components/MovementBadge.vue';
 import ProductThumbnail from '@/components/ProductThumbnail.vue';
 import StockBadge from '@/components/StockBadge.vue';
 import StockOperationDialog from '@/components/StockOperationDialog.vue';
-import type {StockOperationType} from '@/components/StockOperationDialog.vue';
+import type { StockOperationType } from '@/components/StockOperationDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -86,6 +86,9 @@ const form = useForm({
 const stockDialogOpen = ref(false);
 const stockOperationType = ref<StockOperationType>('in');
 const deleteDialogOpen = ref(false);
+const productError = computed(
+    () => (form.errors as Record<string, string>).product,
+);
 
 function openStockOperation(type: StockOperationType): void {
     stockOperationType.value = type;
@@ -110,12 +113,12 @@ function getDeltaToneClass(movement: MovementItem): string {
     const tone = getDeltaTone(movement);
 
     if (tone === 'positive') {
-return 'text-emerald-700 dark:text-emerald-400';
-}
+        return 'text-emerald-700 dark:text-emerald-400';
+    }
 
     if (tone === 'negative') {
-return 'text-destructive';
-}
+        return 'text-destructive';
+    }
 
     return 'text-foreground';
 }
@@ -162,9 +165,10 @@ return 'text-destructive';
                         </div>
                         <p class="mt-0.5 text-xs text-muted-foreground">
                             SKU:
-                            <span class="font-mono font-medium text-foreground">{{
-                                product.sku
-                            }}</span>
+                            <span
+                                class="font-mono font-medium text-foreground"
+                                >{{ product.sku }}</span
+                            >
                             <template v-if="product.category">
                                 • {{ product.category.name }}
                             </template>
@@ -176,7 +180,7 @@ return 'text-destructive';
                 <div class="grid grid-cols-3 gap-2 sm:flex sm:shrink-0">
                     <button
                         type="button"
-                        class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:px-4 sm:text-sm"
+                        class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:rounded-full sm:px-4 sm:text-sm"
                         @click="openStockOperation('in')"
                     >
                         <ArrowUpRight class="size-4 shrink-0" />
@@ -186,7 +190,12 @@ return 'text-destructive';
                     <button
                         type="button"
                         :disabled="product.quantity === 0"
-                        class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-4 sm:text-sm"
+                        :title="
+                            product.quantity === 0
+                                ? 'No stock available to remove'
+                                : undefined
+                        "
+                        class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold whitespace-nowrap text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:rounded-full sm:px-4 sm:text-sm"
                         @click="openStockOperation('out')"
                     >
                         <ArrowDownRight
@@ -197,7 +206,7 @@ return 'text-destructive';
 
                     <button
                         type="button"
-                        class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-4 sm:text-sm"
+                        class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold whitespace-nowrap text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:rounded-full sm:px-4 sm:text-sm"
                         @click="openStockOperation('adjustment')"
                     >
                         <SlidersHorizontal
@@ -211,18 +220,18 @@ return 'text-destructive';
 
         <!-- Product Deletion Error Banner (e.g. product has movement history) -->
         <div
-            v-if="(form.errors as Record<string, string>).product"
+            v-if="productError"
             role="alert"
             class="flex items-start gap-3 rounded-xl border border-surface-danger-border bg-surface-danger px-4 py-3 text-sm text-surface-danger-foreground"
         >
             <AlertTriangle class="mt-0.5 size-4 shrink-0" />
-            <span>{{ (form.errors as Record<string, string>).product }}</span>
+            <span>{{ productError }}</span>
         </div>
 
         <!-- Compact Inventory Snapshot Strip -->
         <section
             aria-label="Current stock metrics"
-            class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-2xs sm:grid-cols-4"
+            class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-2xs lg:grid-cols-4"
         >
             <div class="bg-card p-4">
                 <div
@@ -231,7 +240,14 @@ return 'text-destructive';
                     Current Stock
                 </div>
                 <div
-                    class="mt-1 text-2xl font-bold tabular-nums text-foreground"
+                    class="mt-1 text-2xl font-bold tabular-nums"
+                    :class="
+                        product.quantity === 0
+                            ? 'text-destructive'
+                            : product.quantity <= product.minimum_stock
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-foreground'
+                    "
                 >
                     {{ formatNumber(product.quantity) }}
                     <span class="text-sm font-normal text-muted-foreground">{{
@@ -247,7 +263,7 @@ return 'text-destructive';
                     Minimum Stock
                 </div>
                 <div
-                    class="mt-1 text-2xl font-bold tabular-nums text-foreground"
+                    class="mt-1 text-2xl font-bold text-foreground tabular-nums"
                 >
                     {{ formatNumber(product.minimum_stock) }}
                     <span class="text-sm font-normal text-muted-foreground">{{
@@ -262,7 +278,9 @@ return 'text-destructive';
                 >
                     Category
                 </div>
-                <div class="mt-1.5 truncate text-sm font-semibold text-foreground">
+                <div
+                    class="mt-1.5 truncate text-sm font-semibold text-foreground"
+                >
                     {{ product.category?.name ?? 'Uncategorized' }}
                 </div>
             </div>
@@ -280,7 +298,7 @@ return 'text-destructive';
         </section>
 
         <!-- Main Two-Column Content -->
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
             <!-- Edit Product Form -->
             <div class="space-y-6 lg:col-span-2">
                 <form
@@ -405,13 +423,20 @@ return 'text-destructive';
                                     >(optional)</span
                                 >
                             </Label>
-                            <Input
-                                id="product-image"
-                                v-model="form.image"
-                                type="text"
-                                placeholder="https://example.com/product.jpg"
-                                class="h-10"
-                            />
+                            <div class="flex items-center gap-3">
+                                <ProductThumbnail
+                                    :src="form.image"
+                                    :alt="form.name || product.name"
+                                    size="sm"
+                                />
+                                <Input
+                                    id="product-image"
+                                    v-model="form.image"
+                                    type="text"
+                                    placeholder="https://example.com/product.jpg"
+                                    class="h-10"
+                                />
+                            </div>
                             <InputError :message="form.errors.image" />
                         </div>
 
@@ -486,7 +511,7 @@ return 'text-destructive';
             <!-- Right Column: Recent Movements Timeline -->
             <aside
                 aria-labelledby="product-movements-heading"
-                class="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-2xs"
+                class="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-2xs lg:sticky lg:top-6"
             >
                 <div class="mb-4 flex items-center justify-between gap-2">
                     <h2
@@ -501,7 +526,7 @@ return 'text-destructive';
                                 product_id: product.id,
                             })
                         "
-                        class="text-xs font-semibold text-primary hover:underline"
+                        class="text-xs font-semibold text-primary-text hover:underline focus-visible:underline focus-visible:outline-none"
                     >
                         View All
                     </Link>

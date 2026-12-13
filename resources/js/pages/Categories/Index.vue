@@ -4,7 +4,7 @@ import { Plus, Tags } from '@lucide/vue';
 import { route } from 'ziggy-js';
 import CategoryCard from '@/components/CategoryCard.vue';
 import Pagination from '@/components/Pagination.vue';
-import type {PaginationLink} from '@/components/Pagination.vue';
+import type { PaginationLink } from '@/components/Pagination.vue';
 import categoriesRoute from '@/routes/categories';
 
 defineOptions({
@@ -41,26 +41,25 @@ defineProps<{
         class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-5 sm:px-6 lg:px-8 lg:py-7"
     >
         <!-- Page Header -->
-        <div
-            class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
-        >
-            <div>
+        <div class="flex items-center justify-between gap-3 sm:items-end">
+            <div class="min-w-0">
                 <h1
-                    class="text-2xl font-bold tracking-tight text-foreground sm:text-[28px]"
+                    class="hidden text-2xl font-bold tracking-tight text-foreground md:block md:text-[28px]"
                 >
                     Categories
                 </h1>
-                <p class="mt-1 text-sm text-muted-foreground">
+                <p class="text-sm text-muted-foreground md:mt-1">
                     Organize your products into clean, scannable groups.
                 </p>
             </div>
 
             <Link
                 :href="route('categories.create')"
-                class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:self-end"
+                class="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:rounded-full sm:px-5"
             >
                 <Plus class="size-4" />
-                <span>Add Category</span>
+                <span class="sm:hidden">Add</span>
+                <span class="hidden sm:inline">Add Category</span>
             </Link>
         </div>
 
@@ -83,7 +82,7 @@ defineProps<{
             </p>
             <Link
                 :href="route('categories.create')"
-                class="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                class="mt-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
             >
                 <Plus class="size-4" />
                 <span>Create First Category</span>
@@ -92,9 +91,7 @@ defineProps<{
 
         <!-- Category Grid -->
         <template v-else>
-            <div
-                class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"
-            >
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                 <CategoryCard
                     v-for="category in categories.data"
                     :key="category.id"
